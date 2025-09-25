@@ -81,44 +81,62 @@ function addMapMessageToChat(places) {
     const messageElement = document.createElement('div');
     messageElement.classList.add('message', 'bot-message');
 
+    // Title
     const p = document.createElement('p');
-    p.innerText = `I found ${places.length} locations for you! Here is the map:`;
+    p.innerText = `I found ${places.length} locations for you! Here are the details:`;
     messageElement.appendChild(p);
 
-    const mapContainer = document.createElement('div');
-    const mapId = 'map-' + Date.now();
-    mapContainer.id = mapId;
-    mapContainer.classList.add('map-container');
-    messageElement.appendChild(mapContainer);
+    // For each place, show details and a map
+    places.forEach((place, idx) => {
+        const placeDiv = document.createElement('div');
+        placeDiv.style.marginBottom = '24px';
+        placeDiv.style.border = '1px solid #eee';
+        placeDiv.style.borderRadius = '8px';
+        placeDiv.style.padding = '12px';
+        placeDiv.style.background = '#fafafa';
+
+        // Details
+        const details = document.createElement('div');
+        details.style.color = '#222'; // Ensure text is dark and visible
+        details.innerHTML = `
+            <strong>${idx + 1}. ${place.name}</strong><br>
+            ${place.formatted_address}<br>
+            Rating: ${place.rating ?? '-'} (${place.user_ratings_total ?? 0} reviews)<br>
+            ${place.opening_hours ? (place.opening_hours.open_now ? '<span style=\"color:green\">Open now</span>' : '<span style=\"color:red\">Closed</span>') : ''}
+        `;
+        placeDiv.appendChild(details);
+
+        // Map for this place
+        const mapContainer = document.createElement('div');
+        const mapId = `map-${Date.now()}-${idx}`;
+        mapContainer.id = mapId;
+        mapContainer.classList.add('map-container');
+        mapContainer.style.height = '250px';
+        mapContainer.style.marginTop = '8px';
+        placeDiv.appendChild(mapContainer);
+
+        messageElement.appendChild(placeDiv);
+
+        // Defer map creation until after DOM update
+        setTimeout(() => {
+            const map = new google.maps.Map(document.getElementById(mapId), {
+                zoom: 16,
+                center: place.geometry.location,
+            });
+            const marker = new google.maps.Marker({
+                position: place.geometry.location,
+                map: map,
+                title: place.name,
+            });
+            const infowindow = new google.maps.InfoWindow({
+                content: `<strong>${place.name}</strong><br>${place.formatted_address}<br>Rating: ${place.rating ?? '-'} (${place.user_ratings_total ?? 0} reviews)`
+            });
+            marker.addListener('click', () => {
+                infowindow.open(map, marker);
+            });
+        }, 0);
+    });
 
     chatMessages.appendChild(messageElement);
     chatMessages.scrollTop = chatMessages.scrollHeight;
-
-    const firstLocation = places[0].geometry.location;
-    const map = new google.maps.Map(document.getElementById(mapId), {
-        zoom: 15,
-        center: firstLocation,
-    });
-
-    const bounds = new google.maps.LatLngBounds();
-
-    places.forEach(place => {
-        const marker = new google.maps.Marker({
-            position: place.geometry.location,
-            map: map,
-            title: place.name,
-        });
-
-        const infowindow = new google.maps.InfoWindow({
-            content: `<strong>${place.name}</strong><br>${place.formatted_address}`,
-        });
-
-        marker.addListener('click', () => {
-            infowindow.open(map, marker);
-        });
-
-        bounds.extend(marker.getPosition());
-    });
-
-    map.fitBounds(bounds);
 }

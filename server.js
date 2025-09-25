@@ -41,6 +41,7 @@ app.post('/api/find-places', async (req, res) => {
                 key: googleMapsApiKey
             }
         });
+        console.log(`result place response`, placesResponse.data.results);
 
         res.json(placesResponse.data.results);
 

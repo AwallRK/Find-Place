@@ -16,6 +16,7 @@ The chatbot parses the request, extracts a structured search query, finds releva
 
 - Natural language understanding with Llama 3 (via Ollama)
 - Interactive map display with Google Maps
+- Each result shows its own map and detailed info (name, address, rating, open status)
 - Responsive chat interface (HTML, CSS, JavaScript)
 - Secure backend (Node.js) for API calls and key management
 - Local LLM processing for privacy
@@ -100,3 +101,8 @@ Visit [http://localhost:3030](http://localhost:3030) (or your configured port) t
 - Simple architecture with Vanilla JS and minimal Node.js server.
 
 ---
+
+## UI Improvements
+
+- Each place result now displays its own map and details for better clarity.
+- Location details are always visible with improved text color for readability.
